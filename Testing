@@ -1,0 +1,130 @@
+#include "imgui.h"
+
+// ==========================================
+// 1. 全局样式设置：用于实现暗黑主题和圆角
+// ==========================================
+void ApplyCustomStyle() {
+    ImGuiStyle& style = ImGui::GetStyle();
+
+    style.WindowRounding = 12.0f;
+    style.ChildRounding = 8.0f;
+    style.FrameRounding = 6.0f;
+
+    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.10f, 0.10f, 0.10f, 1.0f);
+    style.Colors[ImGuiCol_ChildBg]   = ImVec4(0.12f, 0.12f, 0.12f, 1.0f);
+    style.Colors[ImGuiCol_Border]    = ImVec4(0.25f, 0.25f, 0.25f, 1.0f);
+    style.Colors[ImGuiCol_Text]      = ImVec4(0.90f, 0.90f, 0.90f, 1.0f);
+}
+
+// ==========================================
+// 菜单状态
+// ==========================================
+static bool showMenu = true;
+
+// ==========================================
+// UI渲染
+// ==========================================
+void RenderZeckHubUI() {
+    if (!showMenu) return;
+
+    // ✅ 改：去掉 NoTitleBar，让窗口更正常
+    ImGuiWindowFlags windowFlags =
+        ImGuiWindowFlags_NoCollapse |
+        ImGuiWindowFlags_NoScrollbar;
+
+    ImGui::SetNextWindowSize(ImVec2(550, 320), ImGuiCond_FirstUseEver);
+
+    ImGui::Begin("ZeckHubMenu", nullptr, windowFlags);
+
+    // ==========================================
+    // ✅ 新增：可拖动区域（关键）
+    // ==========================================
+    ImGui::InvisibleButton("##dragregion", ImVec2(ImGui::GetWindowWidth(), 40));
+    if (ImGui::IsItemActive() && ImGui::IsMouseDragging(0)) {
+        ImGui::SetWindowPos(
+            ImGui::GetWindowPos() + ImGui::GetIO().MouseDelta
+        );
+    }
+
+    // ==========================================
+    // X 关闭按钮
+    // ==========================================
+    ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 35, 10));
+
+    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.2f, 0.2f, 0.6f));
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.2f, 0.2f, 1.0f));
+
+    if (ImGui::Button("X", ImVec2(25, 25))) {
+        showMenu = false;
+    }
+
+    ImGui::PopStyleColor(2);
+
+    // ==========================================
+    // 标题
+    // ==========================================
+    ImGui::SetCursorPos(ImVec2(15, 15));
+
+    ImGui::TextColored(ImVec4(0.9f, 0.9f, 0.9f, 1.0f), "YS游戏通知");
+    ImGui::Dummy(ImVec2(0.0f, 5.0f));
+
+    // ==========================================
+    // Tabs
+    // ==========================================
+    static int activeTab = 0;
+    const char* tabs[] = { "Updates", "Game", "main", "helpers", "others" };
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 15.0f);
+
+    for (int i = 0; i < 5; ++i) {
+        if (i > 0) ImGui::SameLine();
+
+        if (activeTab == i) {
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.85f, 0.85f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1f, 0.1f, 1.0f));
+        } else {
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.15f, 0.15f, 1.0f));
+            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.6f, 0.6f, 0.6f, 1.0f));
+        }
+
+        if (ImGui::Button(tabs[i], ImVec2(85, 30))) {
+            activeTab = i;
+        }
+
+        ImGui::PopStyleColor(2);
+    }
+
+    ImGui::PopStyleVar();
+
+    ImGui::Dummy(ImVec2(0.0f, 10.0f));
+
+    // ==========================================
+    // 内容
+    // ==========================================
+    if (activeTab == 0) {
+        ImGui::TextDisabled("Change Logs");
+        ImGui::Dummy(ImVec2(0.0f, 5.0f));
+
+        ImGui::BeginChild("Log1", ImVec2(0, 65), true);
+        ImGui::Text("Updates");
+        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
+            "deleted serve and directional hit");
+        ImGui::EndChild();
+
+        ImGui::Dummy(ImVec2(0.0f, 5.0f));
+
+        ImGui::BeginChild("Log2", ImVec2(0, 65), true);
+        ImGui::Text("Coming Soon");
+        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
+            "fix bugs");
+        ImGui::EndChild();
+    }
+    else if (activeTab == 1) {
+        ImGui::Text("Game settings content goes here...");
+    }
+    else {
+        ImGui::Text("Other tab content...");
+    }
+
+    ImGui::End();
+}
