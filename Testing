@@ -1,130 +1,139 @@
-#include "imgui.h"
+local Players = game:GetService("Players")
+local UIS = game:GetService("UserInputService")
 
-// ==========================================
-// 1. 全局样式设置：用于实现暗黑主题和圆角
-// ==========================================
-void ApplyCustomStyle() {
-    ImGuiStyle& style = ImGui::GetStyle();
+local Player = Players.LocalPlayer
+local PlayerGui = Player:WaitForChild("PlayerGui")
 
-    style.WindowRounding = 12.0f;
-    style.ChildRounding = 8.0f;
-    style.FrameRounding = 6.0f;
+-- ==========================================
+-- ScreenGui
+-- ==========================================
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "ZeckHubMenu"
+Gui.ResetOnSpawn = false
+Gui.Parent = PlayerGui
 
-    style.Colors[ImGuiCol_WindowBg] = ImVec4(0.10f, 0.10f, 0.10f, 1.0f);
-    style.Colors[ImGuiCol_ChildBg]   = ImVec4(0.12f, 0.12f, 0.12f, 1.0f);
-    style.Colors[ImGuiCol_Border]    = ImVec4(0.25f, 0.25f, 0.25f, 1.0f);
-    style.Colors[ImGuiCol_Text]      = ImVec4(0.90f, 0.90f, 0.90f, 1.0f);
-}
+-- ==========================================
+-- 主窗口
+-- ==========================================
+local Frame = Instance.new("Frame")
+Frame.Parent = Gui
+Frame.Size = UDim2.new(0, 550, 0, 320)
+Frame.Position = UDim2.new(0.5, -275, 0.5, -160)
+Frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Frame.BorderSizePixel = 0
+Frame.Active = true
+Frame.ClipsDescendants = true
 
-// ==========================================
-// 菜单状态
-// ==========================================
-static bool showMenu = true;
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 10)
 
-// ==========================================
-// UI渲染
-// ==========================================
-void RenderZeckHubUI() {
-    if (!showMenu) return;
+-- ==========================================
+-- 标题
+-- ==========================================
+local Title = Instance.new("TextLabel")
+Title.Parent = Frame
+Title.Size = UDim2.new(1, -60, 0, 40)
+Title.Position = UDim2.new(0, 15, 0, 10)
+Title.BackgroundTransparency = 1
+Title.Text = "YS游戏通知"
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 20
+Title.TextColor3 = Color3.fromRGB(230, 230, 230)
+Title.TextXAlignment = Enum.TextXAlignment.Left
 
-    // ✅ 改：去掉 NoTitleBar，让窗口更正常
-    ImGuiWindowFlags windowFlags =
-        ImGuiWindowFlags_NoCollapse |
-        ImGuiWindowFlags_NoScrollbar;
+-- ==========================================
+-- X 关闭按钮
+-- ==========================================
+local Close = Instance.new("TextButton")
+Close.Parent = Frame
+Close.Size = UDim2.new(0, 30, 0, 30)
+Close.Position = UDim2.new(1, -40, 0, 10)
+Close.Text = "X"
+Close.Font = Enum.Font.GothamBold
+Close.TextSize = 18
+Close.TextColor3 = Color3.fromRGB(255, 255, 255)
+Close.BackgroundColor3 = Color3.fromRGB(200, 60, 60)
+Close.BorderSizePixel = 0
+Instance.new("UICorner", Close).CornerRadius = UDim.new(0, 6)
 
-    ImGui::SetNextWindowSize(ImVec2(550, 320), ImGuiCond_FirstUseEver);
+Close.MouseButton1Click:Connect(function()
+	Frame.Visible = false
+end)
 
-    ImGui::Begin("ZeckHubMenu", nullptr, windowFlags);
+-- ==========================================
+-- Tabs
+-- ==========================================
+local Tabs = {"Updates", "Game", "main", "helpers", "others"}
+local ActiveTab = 1
 
-    // ==========================================
-    // ✅ 新增：可拖动区域（关键）
-    // ==========================================
-    ImGui::InvisibleButton("##dragregion", ImVec2(ImGui::GetWindowWidth(), 40));
-    if (ImGui::IsItemActive() && ImGui::IsMouseDragging(0)) {
-        ImGui::SetWindowPos(
-            ImGui::GetWindowPos() + ImGui::GetIO().MouseDelta
-        );
-    }
+local TabButtons = {}
 
-    // ==========================================
-    // X 关闭按钮
-    // ==========================================
-    ImGui::SetCursorPos(ImVec2(ImGui::GetWindowWidth() - 35, 10));
+for i, name in ipairs(Tabs) do
+	local btn = Instance.new("TextButton")
+	btn.Parent = Frame
+	btn.Size = UDim2.new(0, 85, 0, 30)
+	btn.Position = UDim2.new(0, 15 + (i - 1) * 90, 0, 60)
+	btn.Text = name
+	btn.Font = Enum.Font.GothamBold
+	btn.TextSize = 14
+	btn.BorderSizePixel = 0
 
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.8f, 0.2f, 0.2f, 0.6f));
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.9f, 0.2f, 0.2f, 1.0f));
+	Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 15)
 
-    if (ImGui::Button("X", ImVec2(25, 25))) {
-        showMenu = false;
-    }
+	TabButtons[i] = btn
 
-    ImGui::PopStyleColor(2);
+	btn.MouseButton1Click:Connect(function()
+		ActiveTab = i
+		for j, b in ipairs(TabButtons) do
+			if j == ActiveTab then
+				b.BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+				b.TextColor3 = Color3.fromRGB(20, 20, 20)
+			else
+				b.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+				b.TextColor3 = Color3.fromRGB(160, 160, 160)
+			end
+		end
+	end)
+end
 
-    // ==========================================
-    // 标题
-    // ==========================================
-    ImGui::SetCursorPos(ImVec2(15, 15));
+-- 初始化选中
+TabButtons[1].BackgroundColor3 = Color3.fromRGB(220, 220, 220)
+TabButtons[1].TextColor3 = Color3.fromRGB(20, 20, 20)
 
-    ImGui::TextColored(ImVec4(0.9f, 0.9f, 0.9f, 1.0f), "YS游戏通知");
-    ImGui::Dummy(ImVec2(0.0f, 5.0f));
+-- ==========================================
+-- 内容区域
+-- ==========================================
+local Content = Instance.new("Frame")
+Content.Parent = Frame
+Content.Size = UDim2.new(1, -30, 1, -110)
+Content.Position = UDim2.new(0, 15, 0, 100)
+Content.BackgroundTransparency = 1
 
-    // ==========================================
-    // Tabs
-    // ==========================================
-    static int activeTab = 0;
-    const char* tabs[] = { "Updates", "Game", "main", "helpers", "others" };
+local ContentLabel = Instance.new("TextLabel")
+ContentLabel.Parent = Content
+ContentLabel.Size = UDim2.new(1, 0, 1, 0)
+ContentLabel.BackgroundTransparency = 1
+ContentLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+ContentLabel.Font = Enum.Font.Gotham
+ContentLabel.TextSize = 16
+ContentLabel.TextWrapped = true
+ContentLabel.TextXAlignment = Enum.TextXAlignment.Left
+ContentLabel.TextYAlignment = Enum.TextYAlignment.Top
 
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 15.0f);
+local function UpdateContent()
+	if ActiveTab == 1 then
+		ContentLabel.Text =
+			"Change Logs\n\n" ..
+			"Updates:\n- deleted serve and directional hit\n\n" ..
+			"Coming Soon:\n- fix bugs"
+	elseif ActiveTab == 2 then
+		ContentLabel.Text = "Game settings content goes here..."
+	else
+		ContentLabel.Text = "Other tab content..."
+	end
+end
 
-    for (int i = 0; i < 5; ++i) {
-        if (i > 0) ImGui::SameLine();
+for _, btn in ipairs(TabButtons) do
+	btn.MouseButton1Click:Connect(UpdateContent)
+end
 
-        if (activeTab == i) {
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.85f, 0.85f, 0.85f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.1f, 0.1f, 0.1f, 1.0f));
-        } else {
-            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.15f, 0.15f, 0.15f, 1.0f));
-            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.6f, 0.6f, 0.6f, 1.0f));
-        }
-
-        if (ImGui::Button(tabs[i], ImVec2(85, 30))) {
-            activeTab = i;
-        }
-
-        ImGui::PopStyleColor(2);
-    }
-
-    ImGui::PopStyleVar();
-
-    ImGui::Dummy(ImVec2(0.0f, 10.0f));
-
-    // ==========================================
-    // 内容
-    // ==========================================
-    if (activeTab == 0) {
-        ImGui::TextDisabled("Change Logs");
-        ImGui::Dummy(ImVec2(0.0f, 5.0f));
-
-        ImGui::BeginChild("Log1", ImVec2(0, 65), true);
-        ImGui::Text("Updates");
-        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
-            "deleted serve and directional hit");
-        ImGui::EndChild();
-
-        ImGui::Dummy(ImVec2(0.0f, 5.0f));
-
-        ImGui::BeginChild("Log2", ImVec2(0, 65), true);
-        ImGui::Text("Coming Soon");
-        ImGui::TextColored(ImVec4(0.6f, 0.6f, 0.6f, 1.0f),
-            "fix bugs");
-        ImGui::EndChild();
-    }
-    else if (activeTab == 1) {
-        ImGui::Text("Game settings content goes here...");
-    }
-    else {
-        ImGui::Text("Other tab content...");
-    }
-
-    ImGui::End();
-}
+UpdateContent()
